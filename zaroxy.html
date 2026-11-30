@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loadstring & Web Maker - Orange Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+  :root {
+    --bg-deep: #140A04;
+    --bg-surface: #1F1007;
+    --bg-card: #2A1509;
+    --bg-input: #170C05;
+    --orange-main: #F97316;
+    --orange-bright: #FB923C;
+    --orange-glow: rgba(249, 115, 22, 0.28);
+    --amber-soft: #FDBA74;
+    --text-main: #FFF7ED;
+    --text-muted: #C2A38C;
+    --border-line: 1px solid rgba(251, 146, 60, 0.22);
+    --border-strong: 1.5px solid rgba(251, 146, 60, 0.45);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.24) 0%, transparent 58%),
+      radial-gradient(circle at 85% 35%, rgba(234, 88, 12, 0.14) 0%, transparent 50%),
+      var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 108px;
+    overflow-x: hidden;
+  }
+
+  /* Splash Screen */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #3A1907 0%, #140A04 78%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+
+  #splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .splash-icon {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #FB923C, #EA580C);
+    color: #140A04;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(249, 115, 22, 0.45);
+    margin-bottom: 16px;
+  }
+
+  .splash-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .splash-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--amber-soft);
+    margin-bottom: 18px;
+  }
+
+  .splash-bar {
+    width: 240px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .splash-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #F97316, #FBBF24);
+    border-radius: 999px;
+    transition: width 0.1s linear;
+  }
+
+  /* Page Wrapper */
+  .app-shell {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px 14px 20px;
+  }
+
+  /* Top Header */
+  .top-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .title-block h1 {
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--text-main);
+  }
+
+  .title-block p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .top-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .lang-chip {
+    background: rgba(255, 255, 255, 0.06);
+    border: var(--border-line);
+    color: var(--amber-soft);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .user-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FB923C, #EA580C);
+    color: #140A04;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    animation: fadeUp 0.22s ease;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Main Glass Card */
+  .panel-card {
+    background: rgba(36, 18, 7, 0.86);
+    backdrop-filter: blur(12px);
+    border: var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    margin-bottom: 14px;
+  }
+
+  .section-head {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .section-bar {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange-bright);
+    border-left: 3px solid var(--orange-main);
+    padding-left: 8px;
+    margin-bottom: 12px;
+  }
+
+  .field-box {
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .field-box:focus-within {
+    border-color: var(--orange-main);
+    box-shadow: 0 0 0 2px var(--orange-glow);
+  }
+
+  .field-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .field-icon {
+    font-size: 14px;
+    color: var(--orange-bright);
+    flex-shrink: 0;
+  }
+
+  .field-input, .field-select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .field-select option {
+    background: #1F1007;
+    color: #FFF7ED;
+  }
+
+  .code-box {
+    width: 100%;
+    min-height: 145px;
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 13px;
+    color: #FED7AA;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .code-box::placeholder {
+    color: #8C6D58;
+  }
+
+  .code-box:focus {
+    border-color: var(--orange-main);
+    box-shadow: 0 0 0 2px var(--orange-glow);
+  }
+
+  /* Action Rows */
+  .dual-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+
+  .btn-dark-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 11px 10px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+
+  .btn-dark-pill:hover {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: var(--orange-bright);
+  }
+
+  .btn-dark-pill.is-on {
+    border-color: var(--orange-main);
+    color: var(--amber-soft);
+    background: rgba(249, 115, 22, 0.16);
+  }
+
+  .btn-orange-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #FB923C 0%, #F97316 55%, #EA580C 100%);
+    color: #140A04;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .btn-orange-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .btn-orange-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-orange-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary-bar {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    color: var(--amber-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-secondary-bar:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Loading & Progress Box */
+  .sub-box {
+    display: none;
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 13px;
+    margin-top: 12px;
+  }
+
+  .sub-box.show {
+    display: block;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .loading-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .spin-ring {
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(251, 146, 60, 0.25);
+    border-top-color: var(--orange-bright);
+    border-radius: 50%;
+    animation: spinAnim 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .spin-ring.done {
+    animation: none;
+    border-color: #34D399;
+    background: #34D399;
+  }
+
+  @keyframes spinAnim {
+    to { transform: rotate(360deg); }
+  }
+
+  .prog-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--amber-soft);
+    margin-bottom: 8px;
+  }
+
+  .prog-track {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #EA580C, #F97316, #FBBF24);
+    border-radius: 999px;
+    transition: width 0.22s ease;
+  }
+
+  .prog-log {
+    background: #0F0804;
+    border: 1px solid rgba(251, 146, 60, 0.16);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 105px;
+    overflow-y: auto;
+  }
+
+  .log-row.active {
+    color: var(--orange-bright);
+    font-weight: 700;
+  }
+
+  .log-row.ok {
+    color: #6EE7B7;
+  }
+
+  .result-code {
+    background: #0F0804;
+    border: var(--border-line);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #FDBA74;
+    word-break: break-all;
+    margin: 8px 0 10px;
+    user-select: all;
+  }
+
+  /* Website Builder Preview */
+  .web-preview-frame {
+    width: 100%;
+    height: 230px;
+    border: var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: #FFFFFF;
+    margin-top: 10px;
+    display: block;
+  }
+
+  /* Mini Stats & History & Updates */
+  .stats-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mini-stat {
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .mini-stat .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--orange-bright);
+  }
+
+  .mini-stat .lbl {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .hist-card, .ver-card {
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .ver-card.latest {
+    border-color: var(--orange-main);
+    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25);
+  }
+
+  .ver-filter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .ver-btn {
+    background: var(--bg-input);
+    border: var(--border-line);
+    border-radius: 10px;
+    padding: 6px 4px;
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ver-btn.all-btn {
+    grid-column: span 2;
+  }
+
+  .ver-btn.active {
+    background: var(--orange-main);
+    color: #140A04;
+    border-color: var(--orange-bright);
+  }
+
+  .ver-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .ver-list li::before {
+    content: "• ";
+    color: var(--orange-bright);
+    font-weight: 800;
+  }
+
+  /* Floating Dock Navigation (5 Tabs) */
+  .dock-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 90;
+    padding: 0 10px;
+    pointer-events: none;
+  }
+
+  .dock-nav {
+    pointer-events: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    background: rgba(34, 17, 7, 0.95);
+    backdrop-filter: blur(14px);
+    border: var(--border-strong);
+    border-radius: 26px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  .dock-item {
+    background: transparent;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 2px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.16s ease;
+    min-width: 0;
+  }
+
+  .dock-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .dock-item svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .dock-item.active {
+    background: linear-gradient(135deg, #FB923C, #EA580C);
+    color: #140A04;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: #2A1509;
+    color: var(--amber-soft);
+    border: 1.5px solid var(--orange-main);
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash-screen">
+  <div class="splash-icon">&lt;/&gt;</div>
+  <div class="splash-title">Loadstring &amp; Web Maker</div>
+  <div class="splash-sub">ORANGE EDITION • V6</div>
+  <div class="splash-bar">
+    <div class="splash-fill" id="splash-fill"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">Tersalin!</div>
+
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-head">
+    <div class="title-block">
+      <h1>Loadstring Generator</h1>
+      <p>Orange Edition • <span id="device-tag">oren_0000</span></p>
+    </div>
+    <div class="top-badges">
+      <button type="button" class="lang-chip" onclick="switchTab('web')">🌐 Buat Web</button>
+      <div class="user-orb" onclick="switchTab('updates')" title="Menu Update v1-v6">O</div>
+    </div>
+  </header>
+
+  <!-- TAB 1: HOME -->
+  <section id="view-home" class="view">
+    <div class="panel-card">
+      <div class="section-head">Beranda Utama</div>
+      <div class="section-bar">Loadstring + Create Website Sendiri</div>
+
+      <div class="stats-3">
+        <div class="mini-stat">
+          <div class="num" id="stat-total">0</div>
+          <div class="lbl">Loadstring</div>
+        </div>
+        <div class="mini-stat">
+          <div class="num" id="stat-webs">0</div>
+          <div class="lbl">Website</div>
+        </div>
+        <div class="mini-stat">
+          <div class="num">v6.0</div>
+          <div class="lbl">Versi</div>
+        </div>
+      </div>
+
+      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:12px;">
+        Buat <code>loadstring</code> dengan indikator progres real-time atau <strong>Create Website Sendiri</strong> langsung dari aplikasi ini.
+      </p>
+
+      <button type="button" class="btn-orange-primary" onclick="switchTab('generator')">⚡ Buka Loadstring Generator</button>
+      <button type="button" class="btn-secondary-bar" onclick="switchTab('web')">🌐 Create Website Sendiri</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: GENERATOR (LOADSTRING + PROGRESS) -->
+  <section id="view-generator" class="view active">
+    <div class="panel-card">
+      <div class="section-head">Generator</div>
+      <div class="section-bar">Tujuan publikasi &amp; nama script</div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">☁️</span>
+          <select id="pub-target" class="field-select">
+            <option value="auto" selected>Auto Raw Cloud (Pastes.dev / Dpaste)</option>
+            <option value="pastes">Pastes.dev Raw</option>
+            <option value="dpaste">Dpaste Raw</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">📄</span>
+          <input type="text" id="script-name" class="field-input" value="script" placeholder="Nama file script...">
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber-soft); font-weight:700;">.lua</span>
+      </div>
+
+      <textarea id="script-input" class="code-box" placeholder="Paste Lua script..." oninput="updateStats()"></textarea>
+
+      <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted); margin-bottom:10px; padding:0 2px;">
+        <span id="code-lines">0 baris • 0 karakter</span>
+        <span id="code-kb">0.00 KB</span>
+      </div>
+
+      <div class="dual-row">
+        <input type="file" id="file-upload" accept=".lua,.txt" style="display:none" onchange="onFilePicked(event)">
+        <button type="button" class="btn-dark-pill" onclick="document.getElementById('file-upload').click()">
+          <span>⬆️</span>
+          <span>Upload File</span>
+        </button>
+
+        <button type="button" class="btn-dark-pill is-on" id="btn-obf-toggle" onclick="toggleObfuscate()">
+          <span>✦</span>
+          <span id="obf-label">Layered Obfuscate: ON</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-orange-primary" id="btn-gen" onclick="runGenerate()">
+        <span>✦</span>
+        <span>Generate Loadstring</span>
+      </button>
+
+      <button type="button" class="btn-secondary-bar" onclick="insertSample()">
+        <span>✎</span>
+        <span>Isi Contoh Script</span>
+      </button>
+
+      <!-- Progress Loading Panel -->
+      <div class="sub-box" id="prog-box">
+        <div class="loading-banner">
+          <div class="spin-ring" id="spin-ring"></div>
+          <div style="font-size:12.5px; font-weight:800; color:var(--orange-bright);" id="loading-headline">
+            Tunggu sebentar, loadstring sedang dibuat...
+          </div>
+        </div>
+        <div class="prog-line">
+          <span id="prog-text">Memulai proses...</span>
+          <span id="prog-pct">0%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-fill"></div>
+        </div>
+        <div class="prog-log" id="prog-log"></div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="sub-box" id="res-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; color:var(--amber-soft);">
+          <span>HASIL LOADSTRING</span>
+          <span id="res-cloud-name">Cloud</span>
+        </div>
+        <div class="result-code" id="res-loadstring"></div>
+
+        <div style="font-size:11px; font-weight:800; color:var(--text-muted);">RAW LINK</div>
+        <div class="result-code" id="res-rawurl" style="font-size:10.5px;"></div>
+
+        <div class="dual-row" style="margin-bottom:0;">
+          <button type="button" class="btn-orange-primary" style="margin-bottom:0; padding:10px;" onclick="copyResult('res-loadstring')">📋 Salin Loadstring</button>
+          <button type="button" class="btn-dark-pill" onclick="downloadLuaFile()">💾 Unduh .lua</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CREATE WEBSITE SENDIRI -->
+  <section id="view-web" class="view">
+    <div class="panel-card">
+      <div class="section-head">Create Website Sendiri</div>
+      <div class="section-bar">Buat halaman web langsung dari aplikasi</div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">🏷️</span>
+          <input type="text" id="web-title" class="field-input" value="Web Hub Oren" placeholder="Judul website...">
+        </div>
+      </div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">🎨</span>
+          <select id="web-theme" class="field-select" onchange="liveRenderWeb()">
+            <option value="orange-dark" selected>Tema Oren Gelap (Orange Dark)</option>
+            <option value="orange-light">Tema Oren Terang (Orange Clean)</option>
+            <option value="midnight">Tema Malam (Midnight)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">✍️</span>
+          <input type="text" id="web-tagline" class="field-input" value="Selamat datang di website buatan saya!" placeholder="Teks utama halaman..." oninput="liveRenderWeb()">
+        </div>
+      </div>
+
+      <textarea id="web-body-code" class="code-box" style="min-height:110px;" placeholder="Tulis isi konten HTML / teks bebas di sini..." oninput="liveRenderWeb()"><p>Website ini dibuat langsung dari aplikasi HP.</p>
+<button onclick="alert('Tombol website aktif!')">Klik Aku</button></textarea>
+
+      <div class="dual-row">
+        <button type="button" class="btn-dark-pill" onclick="liveRenderWeb()">👁️ Refresh Preview</button>
+        <button type="button" class="btn-dark-pill" onclick="downloadWebsiteHtml()">💾 Unduh .html</button>
+      </div>
+
+      <button type="button" class="btn-orange-primary" onclick="saveWebsiteProject()">
+        <span>🚀</span>
+        <span>Simpan &amp; Buat Preview Website</span>
+      </button>
+
+      <div style="font-size:11px; font-weight:800; color:var(--amber-soft); margin-top:4px;">LIVE PREVIEW WEBSITE</div>
+      <iframe id="web-preview" class="web-preview-frame" sandbox="allow-scripts"></iframe>
+
+      <div id="web-saved-list" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RIWAYAT & UPDATE -->
+  <section id="view-history" class="view">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div class="section-head">Riwayat Loadstring</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Total: <span id="hist-total">0</span> script tersimpan</div>
+        </div>
+        <button type="button" class="btn-dark-pill" style="padding:7px 11px;" onclick="clearAllHistory()">🗑️ Hapus</button>
+      </div>
+
+      <div class="field-box">
+        <div class="field-left">
+          <span class="field-icon">🔍</span>
+          <input type="text" id="hist-search" class="field-input" placeholder="Cari nama script..." oninput="renderHistory()">
+        </div>
+      </div>
+
+      <div id="hist-list"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-head">Menu Update (v1 – v6)</div>
+      <div class="section-bar">Filter versi pembaruan</div>
+
+      <div class="ver-filter" id="ver-filter">
+        <button type="button" class="ver-btn all-btn active" onclick="filterVer('all', this)">Semua (v1–v6)</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v6', this)">v6</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v5', this)">v5</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v4', this)">v4</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v3', this)">v3</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v2', this)">v2</button>
+        <button type="button" class="ver-btn" onclick="filterVer('v1', this)">v1</button>
+      </div>
+
+      <div id="ver-cards">
+        <div class="ver-card latest" data-v="v6">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-family:'JetBrains Mono',monospace; color:var(--orange-bright);">VERSION v6.0</strong>
+            <span style="font-size:10px; background:rgba(249,115,22,0.2); color:var(--amber-soft); padding:2px 8px; border-radius:999px; font-weight:700;">TERBARU</span>
+          </div>
+          <ul class="ver-list">
+            <li>Progres loading real-time saat generate loadstring (persen + log langkah).</li>
+            <li>Fitur <strong>Create Website Sendiri</strong> dengan live preview &amp; unduh <code>.html</code>.</li>
+          </ul>
+        </div>
+        <div class="ver-card" data-v="v5">
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--amber-soft);">VERSION v5.0</strong>
+          <ul class="ver-list"><li>Impor file <code>.lua</code> / <code>.txt</code> dan pencarian riwayat.</li></ul>
+        </div>
+        <div class="ver-card" data-v="v4">
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--amber-soft);">VERSION v4.0</strong>
+          <ul class="ver-list"><li>Unduh file <code>.lua</code> dan riwayat otomatis.</li></ul>
+        </div>
+        <div class="ver-card" data-v="v3">
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--amber-soft);">VERSION v3.0</strong>
+          <ul class="ver-list"><li>Unggah raw otomatis ke Pastes.dev &amp; Dpaste.</li></ul>
+        </div>
+        <div class="ver-card" data-v="v2">
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--amber-soft);">VERSION v2.0</strong>
+          <ul class="ver-list"><li>Layered Obfuscate dinamis dan acak nama file.</li></ul>
+        </div>
+        <div class="ver-card" data-v="v1">
+          <strong style="font-family:'JetBrains Mono',monospace; color:var(--amber-soft);">VERSION v1.0</strong>
+          <ul class="ver-list"><li>Rilis awal Loadstring Generator.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INFO -->
+  <section id="view-info" class="view">
+    <div class="panel-card">
+      <div class="section-head">Info Aplikasi</div>
+      <div class="section-bar">Orange Edition • v6.0</div>
+      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6; margin-bottom:10px;">
+        Satu file HTML siap pakai untuk membuat loadstring Roblox/Lua dengan indikator progres serta membuat website sederhana langsung dari aplikasi.
+      </p>
+      <button type="button" class="btn-dark-pill" style="width:100%;" onclick="clearScript()">🧹 Bersihkan Editor Loadstring</button>
+    </div>
+  </section>
+</div>
+
+<!-- Floating Dock Navigation (5 Tabs) -->
+<div class="dock-wrap">
+  <nav class="dock-nav">
+    <button type="button" class="dock-item" id="dock-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+
+    <button type="button" class="dock-item active" id="dock-generator" onclick="switchTab('generator')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span>Generator</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dock-web" onclick="switchTab('web')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Buat Web</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dock-history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Riwayat</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dock-info" onclick="switchTab('info')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Info</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  const HIST_KEY = 'ls_orange_v6_history';
+  const WEB_KEY = 'ls_orange_v6_webs';
+  const DEV_KEY = 'ls_orange_v6_device';
+  let obfuscateOn = true;
+  let lastPayload = '';
+  let lastFile = 'script.lua';
+  let logLines = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    let dev = localStorage.getItem(DEV_KEY);
+    if (!dev) {
+      dev = 'oren_' + Math.floor(1000 + Math.random() * 9000);
+      localStorage.setItem(DEV_KEY, dev);
+    }
+    document.getElementById('device-tag').textContent = dev;
+    renderHistory();
+    renderWebProjects();
+    liveRenderWeb();
+
+    let pct = 0;
+    const fill = document.getElementById('splash-fill');
+    const splash = document.getElementById('splash-screen');
+    const iv = setInterval(() => {
+      pct += 25;
+      fill.style.width = Math.min(pct, 100) + '%';
+      if (pct >= 100) {
+        clearInterval(iv);
+        setTimeout(() => splash.classList.add('hidden'), 180);
+      }
+    }, 55);
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.dock-item').forEach(d => d.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    const dock = document.getElementById('dock-' + tab);
+    if (dock) dock.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function toggleObfuscate() {
+    obfuscateOn = !obfuscateOn;
+    const btn = document.getElementById('btn-obf-toggle');
+    const lbl = document.getElementById('obf-label');
+    btn.classList.toggle('is-on', obfuscateOn);
+    lbl.textContent = 'Layered Obfuscate: ' + (obfuscateOn ? 'ON' : 'OFF');
+    showToast('Layered Obfuscate ' + (obfuscateOn ? 'aktif' : 'nonaktif'));
+  }
+
+  function sanitizeFile(raw) {
+    let clean = (raw || '').trim().replace(/\.lua$/i, '').replace(/[^a-zA-Z0-9_\-\.]/g, '_');
+    if (!clean) clean = 'script_' + Math.floor(1000 + Math.random() * 9000);
+    return clean + '.lua';
+  }
+
+  function insertSample() {
+    document.getElementById('script-input').value = `print("Halo dari Loadstring Orange Edition v6!")\nlocal status = "Aktif"\nwarn("Status:", status)`;
+    updateStats();
+    showToast('Contoh script dimuat!');
+  }
+
+  function clearScript() {
+    document.getElementById('script-input').value = '';
+    updateStats();
+    document.getElementById('prog-box').classList.remove('show');
+    document.getElementById('res-box').classList.remove('show');
+    showToast('Editor dibersihkan.');
+  }
+
+  function onFilePicked(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('script-input').value = ev.target.result;
+      const base = file.name.replace(/\.(lua|txt)$/i, '');
+      if (base) document.getElementById('script-name').value = base;
+      updateStats();
+      showToast('File ' + file.name + ' dimuat!');
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  function updateStats() {
+    const val = document.getElementById('script-input').value;
+    const lines = val ? val.split('\n').length : 0;
+    const chars = val.length;
+    const kb = (new Blob([val]).size / 1024).toFixed(2);
+    document.getElementById('code-lines').textContent = `${lines} baris • ${chars} karakter`;
+    document.getElementById('code-kb').textContent = `${kb} KB`;
+  }
+
+  function randVar(len = 6) {
+    const abc = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let s = '_';
+    for (let i = 0; i < len; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return s;
+  }
+
+  function obfuscateCode(src) {
+    const bytes = new TextEncoder().encode(src);
+    const key = Math.floor(Math.random() * 180) + 30;
+    const step = Math.floor(Math.random() * 5) + 2;
+    const arr = [];
+    for (let i = 0; i < bytes.length; i++) {
+      arr.push((bytes[i] + key + i * step) % 256);
+    }
+    const a = randVar(), k = randVar(), st = randVar(), out = randVar(), idx = randVar();
+    return `-- Orange Shield Protected\nlocal ${a}={${arr.join(',')}};local ${k}=${key};local ${st}=${step};local ${out}={};for ${idx}=1,#${a} do ${out}[${idx}]=string.char((${a}[${idx}]-${k}-(${idx}-1)*${st})%256) end;return(loadstring or load)(table.concat(${out}))()`;
+  }
+
+  function resetProgLog() {
+    logLines = [];
+    document.getElementById('prog-log').innerHTML = '';
+  }
+
+  function pushProgLog(msg, state = 'active') {
+    const box = document.getElementById('prog-log');
+    box.querySelectorAll('.log-row.active').forEach(el => {
+      el.classList.remove('active');
+      el.classList.add('ok');
+    });
+    const row = document.createElement('div');
+    row.className = 'log-row ' + state;
+    row.textContent = (state === 'ok' ? '✓ ' : '▸ ') + msg;
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setProg(pct, text) {
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = pct + '%';
+    document.getElementById('prog-text').textContent = text;
+  }
+
+  async function uploadPastes(code, fileName) {
+    const r = await fetch('https://api.pastes.dev/post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      body: code
+    });
+    if (!r.ok) throw new Error('Pastes.dev error');
+    const j = await r.json();
+    if (!j || !j.key) throw new Error('No key');
+    return {
+      url: `https://api.pastes.dev/${j.key}?file=${encodeURIComponent(fileName)}`,
+      provider: 'Pastes.dev Raw'
+    };
+  }
+
+  async function uploadDpaste(code, fileName) {
+    const body = new URLSearchParams();
+    body.append('content', code);
+    body.append('syntax', 'lua');
+    body.append('title', fileName);
+    body.append('expiry_days', '365');
+    const r = await fetch('https://dpaste.com/api/v2/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    if (!r.ok) throw new Error('Dpaste error');
+    const base = (await r.text()).trim().replace(/\/$/, '');
+    return {
+      url: `${base}.txt#/${encodeURIComponent(fileName)}`,
+      provider: 'Dpaste Raw'
+    };
+  }
+
+  async function runGenerate() {
+    const raw = document.getElementById('script-input').value.trim();
+    if (!raw) {
+      showToast('Tempel script Lua dulu!');
+      return;
+    }
+
+    const btn = document.getElementById('btn-gen');
+    const progBox = document.getElementById('prog-box');
+    const resBox = document.getElementById('res-box');
+    const spinRing = document.getElementById('spin-ring');
+    const headline = document.getElementById('loading-headline');
+    const target = document.getElementById('pub-target').value;
+    const fileName = sanitizeFile(document.getElementById('script-name').value);
+
+    btn.disabled = true;
+    resBox.classList.remove('show');
+    progBox.classList.add('show');
+    spinRing.classList.remove('done');
+    headline.textContent = 'Tunggu sebentar, loadstring sedang dibuat...';
+    resetProgLog();
+
+    try {
+      setProg(20, 'Membaca kode script...');
+      pushProgLog('Membaca ' + fileName + ' (' + raw.length + ' karakter)');
+      await new Promise(r => setTimeout(r, 280));
+
+      setProg(50, obfuscateOn ? 'Mengacak Layered Obfuscate...' : 'Menyiapkan kode mentah...');
+      pushProgLog(obfuscateOn ? 'Menjalankan enkripsi byte & kunci acak' : 'Melewati obfuskasi (mode RAW)');
+      await new Promise(r => setTimeout(r, 320));
+      const payload = obfuscateOn ? obfuscateCode(raw) : raw;
+      lastPayload = payload;
+      lastFile = fileName;
+
+      setProg(78, 'Mengunggah ke server raw...');
+      pushProgLog('Mengirim payload ke server raw cloud...');
+      let up;
+      if (target === 'pastes') {
+        up = await uploadPastes(payload, fileName);
+      } else if (target === 'dpaste') {
+        up = await uploadDpaste(payload, fileName);
+      } else {
+        try {
+          up = await uploadPastes(payload, fileName);
+        } catch {
+          pushProgLog('Pastes.dev sibuk, pindah ke Dpaste...');
+          up = await uploadDpaste(payload, fileName);
+        }
+      }
+
+      setProg(95, 'Menyusun format loadstring...');
+      pushProgLog('Berhasil diunggah ke ' + up.provider);
+      await new Promise(r => setTimeout(r, 200));
+
+      const ls = `loadstring(game:HttpGet("${up.url}"))()`;
+      setProg(100, 'Loadstring selesai dibuat!');
+      pushProgLog('Siap disalin & digunakan', 'ok');
+      spinRing.classList.add('done');
+      headline.textContent = 'Loadstring berhasil dibuat!';
+
+      document.getElementById('res-loadstring').textContent = ls;
+      document.getElementById('res-rawurl').textContent = up.url;
+      document.getElementById('res-cloud-name').textContent = up.provider;
+      resBox.classList.add('show');
+
+      saveHist({ name: fileName, ls, obf: obfuscateOn, time: new Date().toLocaleString('id-ID') });
+      showToast('Loadstring siap pakai!');
+    } catch (err) {
+      setProg(100, 'Gagal membuat loadstring');
+      pushProgLog('Error: ' + err.message);
+      headline.textContent = 'Gagal membuat loadstring, coba lagi.';
+      showToast('Gagal mengunggah.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function copyResult(id) {
+    const txt = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(txt).then(() => showToast('Disalin ke clipboard!'));
+  }
+
+  function downloadLuaFile() {
+    if (!lastPayload) return;
+    const blob = new Blob([lastPayload], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = lastFile;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Mengunduh ' + lastFile);
+  }
+
+  /* Create Website Sendiri */
+  function buildWebsiteHtml(title, theme, tagline, bodyCode) {
+    const palettes = {
+      'orange-dark': { bg: '#140A04', card: '#2A1509', fg: '#FFF7ED', accent: '#F97316' },
+      'orange-light': { bg: '#FFF7ED', card: '#FFFFFF', fg: '#1C1917', accent: '#EA580C' },
+      'midnight': { bg: '#090D16', card: '#131C2E', fg: '#F8FAFC', accent: '#F97316' }
+    };
+    const p = palettes[theme] || palettes['orange-dark'];
+    return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: ${p.bg}; color: ${p.fg}; margin: 0; padding: 20px; }
+  .box { max-width: 520px; margin: 0 auto; background: ${p.card}; border: 1.5px solid ${p.accent}; border-radius: 16px; padding: 20px; }
+  h1 { margin: 0 0 8px; color: ${p.accent}; font-size: 22px; }
+  p.tag { margin: 0 0 14px; opacity: 0.9; }
+  button { background: ${p.accent}; color: #140A04; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>${esc(title)}</h1>
+    <p class="tag">${esc(tagline)}</p>
+    <div>${bodyCode}</div>
+  </div>
+</body>
+</html>`;
+  }
+
+  function liveRenderWeb() {
+    const title = document.getElementById('web-title')?.value || 'Website Saya';
+    const theme = document.getElementById('web-theme')?.value || 'orange-dark';
+    const tagline = document.getElementById('web-tagline')?.value || '';
+    const bodyCode = document.getElementById('web-body-code')?.value || '';
+    const html = buildWebsiteHtml(title, theme, tagline, bodyCode);
+    const frame = document.getElementById('web-preview');
+    if (frame) frame.srcdoc = html;
+  }
+
+  function downloadWebsiteHtml() {
+    const title = (document.getElementById('web-title')?.value || 'website_saya').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const theme = document.getElementById('web-theme')?.value || 'orange-dark';
+    const tagline = document.getElementById('web-tagline')?.value || '';
+    const bodyCode = document.getElementById('web-body-code')?.value || '';
+    const html = buildWebsiteHtml(title, theme, tagline, bodyCode);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (title || 'website') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('File HTML website diunduh!');
+  }
+
+  function saveWebsiteProject() {
+    const title = (document.getElementById('web-title')?.value || '').trim() || 'Website Tanpa Judul';
+    const theme = document.getElementById('web-theme')?.value || 'orange-dark';
+    const tagline = document.getElementById('web-tagline')?.value || '';
+    const bodyCode = document.getElementById('web-body-code')?.value || '';
+    const html = buildWebsiteHtml(title, theme, tagline, bodyCode);
+
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(WEB_KEY) || '[]'); } catch { list = []; }
+    list.unshift({ title, theme, tagline, bodyCode, html, time: new Date().toLocaleString('id-ID') });
+    if (list.length > 15) list.pop();
+    localStorage.setItem(WEB_KEY, JSON.stringify(list));
+
+    liveRenderWeb();
+    renderWebProjects();
+    showToast('Website disimpan & ditampilkan!');
+  }
+
+  function renderWebProjects() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(WEB_KEY) || '[]'); } catch { list = []; }
+    const statW = document.getElementById('stat-webs');
+    if (statW) statW.textContent = list.length;
+
+    const wrap = document.getElementById('web-saved-list');
+    if (!wrap) return;
+    if (list.length === 0) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = `<div style="font-size:11px; font-weight:800; color:var(--amber-soft); margin-bottom:8px;">WEBSITE TERSIMPAN (${list.length})</div>` +
+      list.map((w, i) => `
+        <div class="hist-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:12.5px; color:var(--orange-bright);">${esc(w.title)}</strong>
+            <span style="font-size:10px; color:var(--text-muted);">${esc(w.time)}</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin:4px 0 8px;">${esc(w.tagline)}</div>
+          <div class="dual-row" style="margin-bottom:0;">
+            <button type="button" class="btn-dark-pill" onclick="loadWebProject(${i})">👁️ Buka di Preview</button>
+            <button type="button" class="btn-dark-pill" onclick="delWebProject(${i})">🗑️ Hapus</button>
+          </div>
+        </div>
+      `).join('');
+  }
+
+  function loadWebProject(i) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(WEB_KEY) || '[]'); } catch { list = []; }
+    const w = list[i];
+    if (!w) return;
+    document.getElementById('web-title').value = w.title;
+    document.getElementById('web-theme').value = w.theme;
+    document.getElementById('web-tagline').value = w.tagline;
+    document.getElementById('web-body-code').value = w.bodyCode;
+    liveRenderWeb();
+    showToast('Website dimuat ke preview!');
+  }
+
+  function delWebProject(i) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(WEB_KEY) || '[]'); } catch { list = []; }
+    list.splice(i, 1);
+    localStorage.setItem(WEB_KEY, JSON.stringify(list));
+    renderWebProjects();
+    showToast('Website dihapus.');
+  }
+
+  function getHist() {
+    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
+  }
+
+  function saveHist(item) {
+    const arr = getHist();
+    arr.unshift(item);
+    if (arr.length > 25) arr.pop();
+    localStorage.setItem(HIST_KEY, JSON.stringify(arr));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const arr = getHist();
+    document.getElementById('stat-total').textContent = arr.length;
+    document.getElementById('hist-total').textContent = arr.length;
+
+    const q = (document.getElementById('hist-search')?.value || '').trim().toLowerCase();
+    const list = document.getElementById('hist-list');
+    if (!list) return;
+
+    const filtered = arr.map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => item.name.toLowerCase().includes(q) || item.ls.toLowerCase().includes(q));
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div style="text-align:center; padding:18px; font-size:12px; color:var(--text-muted);">Belum ada riwayat script.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(({ item, idx }) => `
+      <div class="hist-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--amber-soft);">${esc(item.name)}</strong>
+          <span style="font-size:10px; font-weight:800; color:var(--orange-bright);">${item.obf ? 'OBF ON' : 'RAW'}</span>
+        </div>
+        <div style="font-size:10.5px; color:var(--text-muted); margin:3px 0 6px;">${esc(item.time)}</div>
+        <div class="result-code" style="margin:0 0 8px; font-size:10.5px;">${esc(item.ls)}</div>
+        <div class="dual-row" style="margin-bottom:0;">
+          <button type="button" class="btn-dark-pill" onclick="copyHist(${idx})">📋 Salin</button>
+          <button type="button" class="btn-dark-pill" onclick="delHist(${idx})">🗑️ Hapus</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function copyHist(idx) {
+    const arr = getHist();
+    if (arr[idx]) navigator.clipboard.writeText(arr[idx].ls).then(() => showToast('Loadstring disalin!'));
+  }
+
+  function delHist(idx) {
+    const arr = getHist();
+    arr.splice(idx, 1);
+    localStorage.setItem(HIST_KEY, JSON.stringify(arr));
+    renderHistory();
+    showToast('Dihapus.');
+  }
+
+  function clearAllHistory() {
+    localStorage.removeItem(HIST_KEY);
+    renderHistory();
+    showToast('Riwayat dibersihkan.');
+  }
+
+  function filterVer(v, btn) {
+    document.querySelectorAll('#ver-filter .ver-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('#ver-cards .ver-card').forEach(c => {
+      c.style.display = (v === 'all' || c.getAttribute('data-v') === v) ? 'block' : 'none';
+    });
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
